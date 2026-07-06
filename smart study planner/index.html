@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Study Planner</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Responsive navigation for the four main planner sections. -->
+    <nav class="navbar glass-panel">
+      <a class="brand" href="#dashboard" aria-label="Smart Study Planner home">
+        <span class="brand-mark">SS</span>
+        <span>Smart Study Planner</span>
+      </a>
+
+      <button class="nav-menu-btn" id="navMenuBtn" type="button" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <div class="nav-links" id="navLinks">
+        <a href="#dashboard">Dashboard</a>
+        <a href="#task-manager">Task Manager</a>
+        <a href="#progress">Progress</a>
+        <a href="#statistics">Statistics</a>
+      </div>
+
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">
+        <span class="toggle-icon">DM</span>
+        <span class="toggle-text">Dark</span>
+      </button>
+    </nav>
+
+    <!-- Hero area with a quick motivational quote generator. -->
+    <header class="hero" id="dashboard">
+      <div class="hero-copy">
+        <span class="eyebrow">Plan smarter. Study calmer.</span>
+        <h1>Organize every subject, deadline, and study sprint in one focused dashboard.</h1>
+        <p>Track tasks, monitor progress, keep a streak, and run Pomodoro sessions without leaving your planner.</p>
+      </div>
+
+      <section class="quote-card glass-panel" aria-label="Motivational quote">
+        <p id="quoteText">Small steps every day create big academic wins.</p>
+        <button id="newQuoteBtn" type="button">New Quote</button>
+      </section>
+    </header>
+
+    <main>
+      <!-- Dashboard counters are updated dynamically from localStorage-backed tasks. -->
+      <section class="dashboard-grid section-space" aria-label="Dashboard summary">
+        <article class="stat-card glass-panel">
+          <span class="stat-label">Total Tasks</span>
+          <strong id="totalTasks">0</strong>
+        </article>
+        <article class="stat-card glass-panel">
+          <span class="stat-label">Completed</span>
+          <strong id="completedTasks">0</strong>
+        </article>
+        <article class="stat-card glass-panel">
+          <span class="stat-label">Pending</span>
+          <strong id="pendingTasks">0</strong>
+        </article>
+        <article class="stat-card glass-panel streak-card">
+          <span class="stat-label">Study Streak</span>
+          <strong><span id="streakCount">0</span> days</strong>
+        </article>
+      </section>
+
+      <!-- Task Manager: add, edit, delete, complete, search, and filter tasks. -->
+      <section class="workspace section-space" id="task-manager">
+        <div class="task-form-card glass-panel">
+          <div class="section-heading">
+            <span class="eyebrow">Task Manager</span>
+            <h2 id="formTitle">Add Study Task</h2>
+          </div>
+
+          <form id="taskForm" novalidate>
+            <input type="hidden" id="taskId">
+
+            <label for="taskTitle">Task Title</label>
+            <input id="taskTitle" type="text" placeholder="Example: Revise DBMS joins" autocomplete="off">
+
+            <label for="taskSubject">Subject</label>
+            <input id="taskSubject" type="text" placeholder="Example: DBMS, DSA, Maths" autocomplete="off">
+
+            <div class="form-row">
+              <div>
+                <label for="taskDueDate">Due Date</label>
+                <input id="taskDueDate" type="date">
+              </div>
+
+              <div>
+                <label for="taskPriority">Priority</label>
+                <select id="taskPriority">
+                  <option value="High">High</option>
+                  <option value="Medium" selected>Medium</option>
+                  <option value="Low">Low</option>
+                </select>
+              </div>
+            </div>
+
+            <p class="form-error" id="formError" aria-live="polite"></p>
+
+            <div class="form-actions">
+              <button class="primary-btn" id="submitTaskBtn" type="submit">Add Task</button>
+              <button class="ghost-btn" id="cancelEditBtn" type="button" hidden>Cancel Edit</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="task-list-card glass-panel">
+          <div class="section-heading">
+            <span class="eyebrow">Your Workload</span>
+            <h2>Study Tasks</h2>
+          </div>
+
+          <div class="filters">
+            <input id="searchInput" type="search" placeholder="Search task or subject">
+            <select id="subjectFilter" aria-label="Filter by subject">
+              <option value="All">All Subjects</option>
+            </select>
+            <select id="priorityFilter" aria-label="Filter by priority">
+              <option value="All">All Priorities</option>
+              <option value="High">High</option>
+              <option value="Medium">Medium</option>
+              <option value="Low">Low</option>
+            </select>
+            <select id="statusFilter" aria-label="Filter by status">
+              <option value="All">All Status</option>
+              <option value="Pending">Pending</option>
+              <option value="Completed">Completed</option>
+            </select>
+          </div>
+
+          <div class="task-list" id="taskList" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- Progress ring and Pomodoro timer for study sessions. -->
+      <section class="insight-grid section-space" id="progress">
+        <article class="progress-card glass-panel">
+          <div class="section-heading">
+            <span class="eyebrow">Progress Tracker</span>
+            <h2>Completion Rate</h2>
+          </div>
+
+          <div class="progress-ring" aria-label="Task completion progress">
+            <svg viewBox="0 0 140 140">
+              <circle class="ring-bg" cx="70" cy="70" r="58"></circle>
+              <circle class="ring-fill" id="progressCircle" cx="70" cy="70" r="58"></circle>
+            </svg>
+            <div>
+              <strong id="progressPercent">0%</strong>
+              <span>completed</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="pomodoro-card glass-panel">
+          <div class="section-heading">
+            <span class="eyebrow">Pomodoro 25/5</span>
+            <h2 id="timerMode">Focus Session</h2>
+          </div>
+
+          <div class="timer-display" id="timerDisplay">25:00</div>
+          <div class="timer-controls">
+            <button class="primary-btn" id="startTimerBtn" type="button">Start</button>
+            <button class="ghost-btn" id="resetTimerBtn" type="button">Reset</button>
+            <button class="ghost-btn" id="switchModeBtn" type="button">Break</button>
+          </div>
+        </article>
+      </section>
+
+      <!-- Study Statistics: today, upcoming deadlines, and subject-wise progress. -->
+      <section class="study-panels section-space" id="statistics">
+        <article class="glass-panel mini-list-card">
+          <div class="section-heading">
+            <span class="eyebrow">Today</span>
+            <h2>Today's Tasks</h2>
+          </div>
+          <div id="todayTasks" class="mini-list"></div>
+        </article>
+
+        <article class="glass-panel mini-list-card">
+          <div class="section-heading">
+            <span class="eyebrow">Next 7 Days</span>
+            <h2>Upcoming Deadlines</h2>
+          </div>
+          <div id="upcomingTasks" class="mini-list"></div>
+        </article>
+
+        <article class="glass-panel mini-list-card">
+          <div class="section-heading">
+            <span class="eyebrow">Study Statistics</span>
+            <h2>Subject Breakdown</h2>
+          </div>
+          <div id="subjectStats" class="subject-stats"></div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
